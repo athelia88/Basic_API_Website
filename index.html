@@ -1,96 +1,185 @@
 <!doctype html>
 <html lang="de">
 <head>
+
+    <!--Zeichencodierung damit à, ü etc. funktionieren.-->
     <meta charset="utf-8">
+
+    <!--Korrekte Darstellung auf Smartphones und Tablets-->
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Meine API-Webseite</title>
 
-    <!-- Zuerst Bootstrap -->
+    <!--Zuerst Bootstrap-->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
 
-    <!-- Danach unser eigenes CSS -->
+    <!--Danach unser eigenes CSS-->
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-    <nav class="navigation">
-        <ul>
-            <li><a href="#katze"> Katze</a></li>
-            <li><a href="#bitcoin"> Bitcoin</a></li>
-            <li><a href="#wetter"> Wetter</a></li>
-            <li><a href="#strom"> Strom</a></li>
-            <li><a href="#karte"> Karte</a></li>
-        </ul>
+    <!--Die Navigation bleibt beim Scrollen oben sichtbar-->
+    <nav class="main-navigation sticky-top" aria-label="Hauptnavigation">
+        <div class="container">
+            <ul class="nav-list">
+                 <li>
+                    <a class="nav-button" href="#katze">🐱 Katze</a>
+                </li>
+
+                <li>
+                    <a class="nav-button" href="#bitcoin">₿ Bitcoin</a>
+                </li>
+
+                <li>
+                    <a class="nav-button" href="#wetter">☀️ Wetter</a>
+                </li>
+
+                <li>
+                    <a class="nav-button" href="#strom">⚡ Strom</a>
+                </li>
+
+                <li>
+                    <a class="nav-button" href="#karte">🗺️ Karte</a>
+                </li>
+            </ul>
+        </div>
     </nav>
 
     <main>
+        <!--Katzenbild -->
         <section id="katze" class="feature-section">
-            <h2>Zufälliges Katzenbild</h2>
+            <div class="container feature-content">
+                <h2 class="feature-title">Zufälliges Katzenbild</h2>
 
-            <div class="placeholder">
-                Hier wird später das Katzenbild angezeigt.
+        <!-- Der Platzhalter wird später mit einem Bild gefüllt -->
+            <div id="catOutput" class="result-box">
+                <p id="catStatus" class="placeholder-text">
+                    Klicke auf den Button, um ein Katzenbild zu laden.
+                </p>
+
+                <!-- hidden bedeutet, dass das Bild zunächst unsichtbar ist -->
+                    <img
+                        id="catImage"
+                        class="result-image"
+                        src=""
+                        alt="Zufällig geladenes Katzenbild"
+                        hidden
+                    >
+                </div>
+
+            <!--Button für Katzenbild-->
+
+            <button id="catButton" class="btn btn-brand" type="button">
+                    Katzenbild laden
+                </button>
             </div>
-
-            <button class="btn btn-primary">
-                Katzenbild laden
-            </button>
         </section>
 
-        <section id="bitcoin" class="feature-section">
-            <h2>Aktueller Bitcoin-Preis</h2>
+        <!--Bitcoin-Section-->
 
-            <div class="placeholder">
-                Hier wird später der Preis in USD und CHF angezeigt.
+         <section id="bitcoin" class="feature-section">
+            <div class="container feature-content">
+                <h2 class="feature-title">Aktueller Bitcoin-Preis</h2>
+
+                <!-- aria-live lässt neue Resultate auch von Screenreadern vorlesen -->
+                <div
+                    id="bitcoinOutput"
+                    class="result-box"
+                    aria-live="polite"
+                >
+                    <p class="placeholder-text">
+                        Hier erscheinen die Preise in USD und CHF.
+                    </p>
+                </div>
+
+                <button id="bitcoinButton" class="btn btn-brand" type="button">
+                    Bitcoin-Preis laden
+                </button>
             </div>
-
-            <button class="btn btn-primary">
-                Preis laden
-            </button>
         </section>
 
-        <section id="wetter" class="feature-section">
-            <h2>Aktuelles Wetter</h2>
 
-            <div class="placeholder">
-                Hier werden später die Wetterdaten angezeigt.
+        <!--Wetter-Section-->
+         <section id="wetter" class="feature-section">
+            <div class="container feature-content">
+                <h2 class="feature-title">Aktuelles Wetter in Zürich</h2>
+
+                <div
+                    id="weatherOutput"
+                    class="result-box"
+                    aria-live="polite"
+                >
+                    <p class="placeholder-text">
+                        Hier erscheinen die aktuellen Wetterdaten.
+                    </p>
+                </div>
+
+                <button id="weatherButton" class="btn btn-brand" type="button">
+                    Wetter laden
+                </button>
             </div>
-
-            <button class="btn btn-primary">
-                Wetter laden
-            </button>
         </section>
 
-        <section id="strom" class="feature-section">
-            <h2>Strom-Tankstellen</h2>
 
-            <div class="placeholder">
-                Hier erscheinen später die fünf nächsten Ladestationen.
+        <!--Strom-Tankstellen-Section-->
+                <section id="strom" class="feature-section">
+            <div class="container feature-content">
+                <h2 class="feature-title">
+                    Strom-Tankstellen in der Nähe
+                </h2>
+
+                <div
+                    id="chargingOutput"
+                    class="result-box result-box-list"
+                    aria-live="polite"
+                >
+                    <p class="placeholder-text">
+                        Hier erscheinen die fünf nächstgelegenen Ladestationen.
+                    </p>
+                </div>
+
+                <button id="chargingButton" class="btn btn-brand" type="button">
+                    Ladestationen laden
+                </button>
             </div>
-
-            <button class="btn btn-primary">
-                Ladestationen laden
-            </button>
         </section>
 
+        <!--Karte-Section-->
         <section id="karte" class="feature-section">
-            <h2>Kartenausschnitt</h2>
+            <div class="container feature-content">
+                <h2 class="feature-title">Kartenausschnitt von Zürich</h2>
 
-            <div class="placeholder">
-                Hier wird später die Karte angezeigt.
+                <div id="mapOutput" class="result-box map-box">
+                    <p id="mapPlaceholder" class="placeholder-text">
+                        Hier wird der Kartenausschnitt angezeigt.
+                    </p>
+                </div>
+
+                <button id="mapButton" class="btn btn-brand" type="button">
+                    Karte laden
+                </button>
+
+                <p class="source-note">
+                    Kartendaten:
+                    <a
+                        href="https://www.openstreetmap.org/copyright"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        © OpenStreetMap-Mitwirkende
+                    </a>
+                </p>
             </div>
-
-            <button class="btn btn-primary">
-                Karte laden
-            </button>
         </section>
     </main>
 
+    <!--Javascript um die Funktionen der Buttons zu bestimmen.-->
     <script src="app.js"></script>
 
+    <!--Bootstrap-JS wird für die interaktive Bootstrap-Elemente geladen-->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,92 +1,327 @@
-/* Weiches Scrollen beim Anklicken der Navigation */
+/*
+    :root enthält globale CSS-Variablen.
+
+    Eigene Variablen beginnen hier mit --brand-.
+    Bootstrap-Variablen beginnen mit --bs-.
+*/
+:root {
+    /* Farben aus deinem Wireframe */
+    --brand-light: #c1e7cf;
+    --brand-dark: #2e7367;
+    --brand-dark-hover: #245d54;
+
+    /* RGB-Version für transparente Schatten */
+    --brand-dark-rgb: 46, 115, 103;
+
+    /* Einige globale Bootstrap-Einstellungen */
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #202629;
+    --bs-link-color: var(--brand-dark);
+    --bs-link-hover-color: var(--brand-dark-hover);
+    --bs-border-radius: 0.75rem;
+    --bs-border-radius-lg: 1.25rem;
+}
+
+/* Sanftes Scrollen beim Anklicken der Navigation */
 html {
     scroll-behavior: smooth;
 }
 
-/* Grundeinstellungen */
+/* Grundeinstellungen der gesamten Seite */
 body {
     margin: 0;
-    background-color: #f5f5f5;
-    font-family: Arial, sans-serif;
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
 }
 
-/* Navigation */
-.navigation {
-    position: sticky;
-    top: 0;
-    padding: 20px;
-    background-color: #d9d9d9;
-    z-index: 1000;
+/* NAVIGATION */
+
+.main-navigation {
+    padding: 18px 12px;
+    background-color: #ffffff;
 }
 
-.navigation ul {
+/* Der hellgrüne Navigationsbalken */
+.nav-list {
     display: flex;
-    justify-content: center;
-    gap: 30px;
+    justify-content: space-evenly;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
 
-    margin: 0;
-    padding: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+
     list-style: none;
+    background-color: var(--brand-light);
+    border-radius: 18px;
 }
 
-.navigation a {
+/* Die einzelnen dunkelgrünen Navigationsbuttons */
+.nav-button {
     display: block;
-    padding: 12px 20px;
+    min-width: 125px;
+    padding: 11px 20px;
 
-    color: black;
-    background-color: #aaa6a6;
-    border-radius: 20px;
+    color: #ffffff;
+    background-color: var(--brand-dark);
+    border: 2px solid var(--brand-dark);
+    border-radius: 999px;
 
-    font-weight: 500;
+    font-weight: 600;
+    text-align: center;
     text-decoration: none;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
-.navigation a:hover {
-    color: white;
-    background-color: #807b7b;
+/* Reaktion beim Darüberfahren mit der Maus */
+.nav-button:hover {
+    color: #ffffff;
+    background-color: var(--brand-dark-hover);
+    border-color: var(--brand-dark-hover);
+    transform: translateY(-2px);
 }
 
-/* Einzelne Inhaltsbereiche */
+/* Sichtbare Markierung bei Tastaturbedienung */
+.nav-button:focus-visible {
+    outline: 3px solid rgba(var(--brand-dark-rgb), 0.3);
+    outline-offset: 3px;
+}
+
+/* INHALTSBEREICHE */
+
 .feature-section {
-    min-height: 100vh;
-    padding: 130px 20px 60px;
+    /*
+        Verhindert, dass der Titel beim Anspringen von der
+        fixierten Navigation verdeckt wird.
+    */
+    scroll-margin-top: 145px;
 
+    min-height: 100vh;
+    padding: 90px 20px;
+
+    background-color: #ffffff;
+}
+
+/* Zentriert den Inhalt jedes Bereichs */
+.feature-content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 25px;
+    gap: 28px;
 
     text-align: center;
 }
 
-/* Abwechselnde Hintergrundfarben */
-.feature-section:nth-child(even) {
-    background-color: #e9e9e9;
+/* Titel über den Ausgaben */
+.feature-title {
+    position: relative;
+    margin: 0 0 12px;
+
+    color: var(--brand-dark);
+    font-weight: 600;
 }
 
-/* Platzhalter wie in deinem Wireframe */
-.placeholder {
-    width: min(600px, 90%);
-    min-height: 300px;
+/* Locker gezeichnete doppelte Unterstreichung */
+.feature-title::after,
+.feature-title::before {
+    content: "";
+    position: absolute;
+    left: 50%;
 
-    display: grid;
-    place-items: center;
+    width: 72%;
+    height: 3px;
 
-    padding: 20px;
-    background-color: #d3d3d3;
-    border: 2px dashed #888;
+    background-color: var(--brand-dark);
+    border-radius: 999px;
+    transform: translateX(-50%) rotate(-1deg);
+}
+
+/* Erste Linie */
+.feature-title::after {
+    bottom: -10px;
+}
+
+/* Zweite, leicht versetzte Linie */
+.feature-title::before {
+    bottom: -16px;
+    width: 68%;
+    transform: translateX(-48%) rotate(1deg);
+}
+
+/* Gemeinsame Fläche für Bilder, Werte, Liste und Karte */
+.result-box {
+    width: min(750px, 100%);
+    min-height: 360px;
+    padding: 28px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    background-color: #f2f4f3;
+    border: 2px dashed #aab5b1;
+    border-radius: var(--bs-border-radius-lg);
+}
+
+/* Text, solange noch keine Daten geladen wurden */
+.placeholder-text {
+    margin: 0;
+    color: #6c757d;
+}
+
+/* Katzenbild */
+.result-image {
+    width: 100%;
+    height: 100%;
+    max-height: 500px;
+
+    object-fit: contain;
     border-radius: 12px;
 }
 
-/* Anpassung für kleine Bildschirme */
+/* Ergebnisbox mit einer Liste */
+.result-box-list {
+    align-items: flex-start;
+    overflow: visible;
+}
+
+/* Preis- und Wetterkarten */
+.data-card {
+    width: min(480px, 100%);
+    padding: 28px;
+
+    background-color: #ffffff;
+    border: 1px solid var(--brand-light);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(var(--brand-dark-rgb), 0.12);
+}
+
+/* Grosse Werte wie Temperatur und Preis */
+.data-value {
+    margin: 8px 0;
+    color: var(--brand-dark);
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    font-weight: 700;
+}
+
+/* Liste der Ladestationen */
+.charging-list {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+    text-align: left;
+}
+
+.charging-item {
+    padding: 16px 18px;
+    background-color: #ffffff;
+    border-left: 5px solid var(--brand-dark);
+    border-radius: 10px;
+}
+
+.charging-item + .charging-item {
+    margin-top: 12px;
+}
+
+.charging-item strong {
+    color: var(--brand-dark);
+}
+
+/* KARTENBEREICH */
+
+.map-box {
+    padding: 0;
+}
+
+/* Das von JavaScript erzeugte iframe */
+.map-frame {
+    width: 100%;
+    height: 430px;
+    border: 0;
+}
+
+.source-note {
+    margin: -10px 0 0;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/*
+    EIGENE BOOTSTRAP-BUTTONKLASSE
+
+    Bootstrap liest diese Variablen für Normalzustand,
+    Hover, Fokus und Klick aus.
+*/
+.btn-brand {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--brand-dark);
+    --bs-btn-border-color: var(--brand-dark);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--brand-dark-hover);
+    --bs-btn-hover-border-color: var(--brand-dark-hover);
+
+    --bs-btn-focus-shadow-rgb: var(--brand-dark-rgb);
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--brand-dark-hover);
+    --bs-btn-active-border-color: var(--brand-dark-hover);
+
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: var(--brand-dark);
+    --bs-btn-disabled-border-color: var(--brand-dark);
+
+    min-width: min(380px, 100%);
+    padding: 12px 24px;
+
+    font-weight: 600;
+}
+
+/* Fehlermeldungen */
+.error-message {
+    margin: 0;
+    color: #a32828;
+    font-weight: 600;
+}
+
+/* Anpassungen für Smartphones */
 @media (max-width: 700px) {
-    .navigation ul {
-        flex-wrap: wrap;
+    .main-navigation {
+        position: static;
+    }
+
+    .nav-list {
+        padding: 16px;
         gap: 10px;
     }
 
-    .navigation a {
-        padding: 8px 12px;
-        font-size: 14px;
+    .nav-button {
+        min-width: 105px;
+        padding: 9px 14px;
+        font-size: 0.9rem;
+    }
+
+    .feature-section {
+        scroll-margin-top: 20px;
+        min-height: auto;
+        padding: 70px 14px;
+    }
+
+    .result-box {
+        min-height: 300px;
+        padding: 18px;
+    }
+
+    .map-box {
+        padding: 0;
     }
 }
