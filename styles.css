@@ -325,3 +325,154 @@ body {
         padding: 0;
     }
 }
+
+/* =========================================================
+   WEICHER KISSEN-EFFEKT FÜR ALLE BUTTONS
+   ========================================================= */
+
+/*
+    Der untere, harte Schatten lässt den Button leicht erhöht
+    und dadurch wie ein weiches Kissen erscheinen.
+*/
+.btn-brand,
+.nav-button {
+    box-shadow:
+        0 7px 0 var(--brand-dark-hover),
+        0 12px 22px rgba(var(--brand-dark-rgb), 0.22);
+
+    transform-origin: center;
+    will-change: transform, box-shadow;
+}
+
+/*
+    Diese Klasse wird beim Klicken kurz per JavaScript hinzugefügt.
+*/
+.btn-brand.is-pressed,
+.nav-button.is-pressed {
+    animation: soft-button-press 320ms
+        cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/*
+    Der Button wird zuerst kleiner und federt anschliessend
+    sanft in seine normale Grösse zurück.
+*/
+@keyframes soft-button-press {
+    0% {
+        transform: scale(1) translateY(0);
+        box-shadow:
+            0 7px 0 var(--brand-dark-hover),
+            0 12px 22px rgba(var(--brand-dark-rgb), 0.22);
+    }
+
+    42% {
+        transform: scale(0.9) translateY(5px);
+        box-shadow:
+            0 2px 0 var(--brand-dark-hover),
+            0 5px 10px rgba(var(--brand-dark-rgb), 0.14);
+    }
+
+    72% {
+        transform: scale(1.035) translateY(-1px);
+        box-shadow:
+            0 8px 0 var(--brand-dark-hover),
+            0 14px 24px rgba(var(--brand-dark-rgb), 0.24);
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        box-shadow:
+            0 7px 0 var(--brand-dark-hover),
+            0 12px 22px rgba(var(--brand-dark-rgb), 0.22);
+    }
+}
+
+/* =========================================================
+   HERAUSSPRINGENDE EMOJIS
+   ========================================================= */
+
+/*
+    Die Emoji-Elemente werden von JavaScript erzeugt.
+    position: fixed ermöglicht das freie Bewegen über der Seite.
+*/
+.emoji-particle {
+    position: fixed;
+    z-index: 9999;
+
+    pointer-events: none;
+    user-select: none;
+
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1;
+
+    opacity: 0;
+
+    filter: drop-shadow(
+        0 4px 4px rgba(0, 0, 0, 0.18)
+    );
+
+    will-change: transform, opacity;
+
+    animation: emoji-jump 900ms
+        cubic-bezier(0.18, 0.75, 0.3, 1)
+        forwards;
+}
+
+/*
+    --end-x, --end-y und --rotation werden für jedes Emoji
+    zufällig durch JavaScript gesetzt.
+*/
+@keyframes emoji-jump {
+    0% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            translate(0, 5px)
+            rotate(0deg)
+            scale(0.35);
+    }
+
+    18% {
+        opacity: 1;
+        transform:
+            translate(-50%, -50%)
+            translate(
+                calc(var(--end-x) * 0.18),
+                calc(var(--end-y) * 0.18)
+            )
+            rotate(calc(var(--rotation) * 0.18))
+            scale(1.15);
+    }
+
+    70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform:
+            translate(-50%, -50%)
+            translate(var(--end-x), var(--end-y))
+            rotate(var(--rotation))
+            scale(0.8);
+    }
+}
+
+/*
+    Barrierefreiheit:
+
+    Wenn eine Person in ihrem Betriebssystem reduzierte
+    Bewegungen aktiviert hat, werden die Animationen abgeschaltet.
+*/
+@media (prefers-reduced-motion: reduce) {
+    .btn-brand,
+    .nav-button {
+        transition: none;
+    }
+
+    .btn-brand.is-pressed,
+    .nav-button.is-pressed,
+    .emoji-particle {
+        animation: none;
+    }
+}

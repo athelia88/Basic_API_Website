@@ -547,3 +547,220 @@ mapButton.addEventListener("click", () => {
 
     mapOutput.replaceChildren(mapFrame);
 });
+
+/* =========================================================
+   BUTTON- UND EMOJI-ANIMATIONEN
+   ========================================================= */
+
+/*
+    Prüft die Systemeinstellung der Person.
+
+    Bei aktivierter Einstellung "Bewegung reduzieren"
+    werden keine Animationen ausgeführt.
+*/
+const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+/*
+    Für jeden Funktionsbutton wird festgelegt,
+    welche Emojis herausspringen sollen.
+
+    Die Namen catButton, bitcoinButton usw. entsprechen
+    den IDs aus index.html.
+*/
+const buttonEmojis = {
+    catButton: ["🐱", "🐾"],
+    bitcoinButton: ["₿", "💵", "💰"],
+    weatherButton: ["☁️", "🌥️"],
+    chargingButton: ["⛽", "🔌", "⚡"],
+    mapButton: ["🗺️", "📍"]
+};
+
+/*
+    Spielt den weichen Kissen-Druckeffekt ab.
+*/
+function playButtonPressAnimation(button) {
+    if (prefersReducedMotion.matches) {
+        return;
+    }
+
+    /*
+        Die Klasse wird zuerst entfernt.
+
+        Dadurch kann die Animation auch bei einem späteren
+        Klick wieder von vorne beginnen.
+    */
+    button.classList.remove("is-pressed");
+
+    /*
+        offsetWidth zwingt den Browser dazu, die Entfernung
+        der Klasse sofort zu verarbeiten.
+
+        Ohne diese Zeile würde ein schneller erneuter Start
+        der Animation teilweise nicht erkannt.
+    */
+    void button.offsetWidth;
+
+    /* Startet die CSS-Animation */
+    button.classList.add("is-pressed");
+
+    /*
+        Nach dem Ende wird die Klasse wieder entfernt,
+        damit der Button für den nächsten Klick bereit ist.
+    */
+    button.addEventListener(
+        "animationend",
+        () => {
+            button.classList.remove("is-pressed");
+        },
+        { once: true }
+    );
+}
+
+/*
+    Gibt eine zufällige Zahl zwischen minimum und maximum zurück.
+*/
+function randomNumber(minimum, maximum) {
+    return Math.random() * (maximum - minimum) + minimum;
+}
+
+/*
+    Erzeugt rund um einen Button mehrere Emoji-Partikel.
+*/
+function createEmojiBurst(button, emojis) {
+    if (prefersReducedMotion.matches) {
+        return;
+    }
+
+    /*
+        getBoundingClientRect liefert die aktuelle Position
+        und Grösse des Buttons im Browserfenster.
+    */
+    const buttonPosition = button.getBoundingClientRect();
+
+    const centerX =
+        buttonPosition.left + buttonPosition.width / 2;
+
+    const centerY =
+        buttonPosition.top + buttonPosition.height / 2;
+
+    /* Pro Klick springen zehn Emojis heraus */
+    const numberOfParticles = 10;
+
+    for (let index = 0; index < numberOfParticles; index++) {
+        const particle = document.createElement("span");
+
+        particle.className = "emoji-particle";
+
+        /*
+            Wählt zufällig eines der zum Button passenden
+            Emojis aus dem übergebenen Array.
+        */
+        const randomEmojiIndex = Math.floor(
+            Math.random() * emojis.length
+        );
+
+        particle.textContent = emojis[randomEmojiIndex];
+
+        /*
+            Die Startposition liegt ungefähr in der Mitte
+            des angeklickten Buttons.
+        */
+        particle.style.left =
+            `${centerX + randomNumber(-18, 18)}px`;
+
+        particle.style.top =
+            `${centerY + randomNumber(-8, 8)}px`;
+
+        /*
+            Der Winkel liegt zwischen 200 und 340 Grad.
+            Dadurch fliegen die Emojis hauptsächlich nach oben
+            und gleichzeitig nach links oder rechts.
+        */
+        const angleInDegrees = randomNumber(200, 340);
+        const angleInRadians =
+            angleInDegrees * Math.PI / 180;
+
+        /* Zufällige Flugweite der Emojis */
+        const distance = randomNumber(85, 165);
+
+        const endX =
+            Math.cos(angleInRadians) * distance;
+
+        /*
+            -35 verschiebt die Flugbahn zusätzlich nach oben.
+        */
+        const endY =
+            Math.sin(angleInRadians) * distance - 35;
+
+        /* Zufällige Drehung während des Fluges */
+        const rotation = randomNumber(-160, 160);
+
+        /*
+            Die Werte werden als CSS-Variablen direkt
+            am erzeugten Emoji gespeichert.
+        */
+        particle.style.setProperty(
+            "--end-x",
+            `${endX}px`
+        );
+
+        particle.style.setProperty(
+            "--end-y",
+            `${endY}px`
+        );
+
+        particle.style.setProperty(
+            "--rotation",
+            `${rotation}deg`
+        );
+
+        /*
+            Kleine Unterschiede bei Dauer und Startzeit
+            lassen die Explosion natürlicher wirken.
+        */
+        particle.style.animationDuration =
+            `${randomNumber(720, 1050)}ms`;
+
+        particle.style.animationDelay =
+            `${index * 12}ms`;
+
+        /* Fügt das Emoji sichtbar zur Seite hinzu */
+        document.body.append(particle);
+
+        /*
+            Nach der Animation wird das Element wieder entfernt.
+            So sammeln sich keine unsichtbaren Emojis im HTML an.
+        */
+        window.setTimeout(() => {
+            particle.remove();
+        }, 1300);
+    }
+}
+
+/*
+    Der Druckeffekt gilt sowohl für:
+    - die normalen Funktionsbuttons
+    - die Buttons in der Navigation
+*/
+const animatedControls = document.querySelectorAll(
+    ".btn-brand, .nav-button"
+);
+
+animatedControls.forEach((control) => {
+    control.addEventListener("click", () => {
+        /* Spielt bei jedem Button den Kissen-Effekt ab */
+        playButtonPressAnimation(control);
+
+        /*
+            Navigationsbuttons besitzen keine ID aus buttonEmojis.
+            Deshalb erzeugen nur die fünf Funktionsbuttons Emojis.
+        */
+        const emojis = buttonEmojis[control.id];
+
+        if (emojis) {
+            createEmojiBurst(control, emojis);
+        }
+    });
+});
