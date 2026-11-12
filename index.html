@@ -135,28 +135,174 @@
 </section>
 
 
-        <!--Strom-Tankstellen-Section-->
-                <section id="strom" class="feature-section">
-            <div class="container feature-content">
-                <h2 class="feature-title">
-                    Strom-Tankstellen in der Nähe
-                </h2>
+<!-- STROM-TANKSTELLEN -->
+<section id="strom" class="feature-section">
+    <div class="container feature-content">
+        <h2 class="feature-title">
+            Strom-Tankstellen in der Nähe
+        </h2>
 
-                <div
-                    id="chargingOutput"
-                    class="result-box result-box-list"
-                    aria-live="polite"
-                >
-                    <p class="placeholder-text">
-                        Hier erscheinen die fünf nächstgelegenen Ladestationen.
+        <!--
+            Der äussere Frame behält die bekannte result-box-Klasse.
+            charging-frame ergänzt das neue dreiteilige Design.
+        -->
+        <div
+            id="chargingOutput"
+            class="result-box charging-frame"
+        >
+            <!-- Dezente Hintergrundanimation -->
+            <div class="charging-ambient" aria-hidden="true">
+                <span>⚡</span>
+                <span>🚗</span>
+                <span>🔌</span>
+                <span>◉</span>
+                <span>⚡</span>
+            </div>
+
+            <div class="charging-layout">
+                <!-- ABSCHNITT 1: PLZ UND RADIUS -->
+                <section class="charging-glass charging-filter-panel">
+                    <h3 class="charging-panel-title">
+                        Standort
+                    </h3>
+
+                    <label
+                        class="charging-label"
+                        for="postalCodeInput"
+                    >
+                        Schweizer PLZ
+                    </label>
+
+                    <input
+                        id="postalCodeInput"
+                        class="charging-input"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="postal-code"
+                        maxlength="4"
+                        pattern="[0-9]{4}"
+                        placeholder="z. B. 8400"
+                    >
+
+                    <fieldset class="radius-fieldset">
+                        <legend>Maximaler Umkreis</legend>
+
+                        <label class="radius-option">
+                            <input
+                                class="radius-checkbox"
+                                type="checkbox"
+                                data-radius="3"
+                                checked
+                            >
+
+                            <span class="radius-checkmark"></span>
+                            <span>3 km</span>
+                        </label>
+
+                        <label class="radius-option">
+                            <input
+                                class="radius-checkbox"
+                                type="checkbox"
+                                data-radius="5"
+                                checked
+                            >
+
+                            <span class="radius-checkmark"></span>
+                            <span>5 km</span>
+                        </label>
+
+                        <label class="radius-option">
+                            <input
+                                class="radius-checkbox"
+                                type="checkbox"
+                                data-radius="10"
+                            >
+
+                            <span class="radius-checkmark"></span>
+                            <span>10 km</span>
+                        </label>
+
+                        <label class="radius-option">
+                            <input
+                                class="radius-checkbox"
+                                type="checkbox"
+                                data-radius="15"
+                            >
+
+                            <span class="radius-checkmark"></span>
+                            <span>15 km</span>
+                        </label>
+                    </fieldset>
+                </section>
+
+                <!-- ABSCHNITT 2: RESULTATE -->
+                <section class="charging-glass charging-result-panel">
+                    <div class="charging-result-header">
+                        <div>
+                            <h3 class="charging-panel-title">
+                                Ladestationen
+                            </h3>
+
+                            <p id="chargingResultSummary">
+                                PLZ und Umkreis auswählen
+                            </p>
+                        </div>
+
+                        <span class="charging-live-dot">
+                            <span></span>
+                            BFE-Daten
+                        </span>
+                    </div>
+
+                    <!--
+                        Nur dieser Bereich scrollt vertikal.
+                        Der restliche Frame bleibt stehen.
+                    -->
+                    <div
+                        id="chargingResults"
+                        class="charging-results"
+                        aria-live="polite"
+                    >
+                        <p class="charging-placeholder">
+                            Gib links eine PLZ ein und klicke
+                            anschliessend auf „Ladestationen laden“.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- ABSCHNITT 3: AKTIONEN -->
+            <aside class="charging-glass charging-action-panel">
+                <div>
+                    <p class="charging-panel-kicker">
+                        Aktionen
                     </p>
+
+                    <h3 class="charging-panel-title">
+                        Suche anpassen
+                    </h3>
                 </div>
 
-                <button id="chargingButton" class="btn btn-brand" type="button">
-                    Ladestationen laden
+                <button
+                    id="resetChargingButton"
+                    class="btn btn-brand charging-small-button"
+                    type="button"
+                >
+                    Angaben zurücksetzen
                 </button>
+            </aside>
             </div>
-        </section>
+        </div>
+
+        <!-- Der bisherige Hauptbutton bleibt erhalten -->
+        <button
+            id="chargingButton"
+            class="btn btn-brand"
+            type="button"
+        >
+            Ladestationen laden
+        </button>
+    </div>
+</section>
 
         <!--Karte-Section-->
         <section id="karte" class="feature-section">

@@ -926,3 +926,582 @@ body {
         gap: 2px;
     }
 }
+
+/* =========================================================
+   LADESTATIONEN-FRAME
+   ========================================================= */
+
+.charging-frame {
+    position: relative;
+
+    width: min(940px, 100%);
+    height: 430px;
+    padding: 14px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(144, 232, 204, 0.7),
+            transparent 36%
+        ),
+        linear-gradient(
+            135deg,
+            #4aa99b 0%,
+            #68bdae 48%,
+            #91d3c0 100%
+        );
+
+    border-color: rgba(46, 115, 103, 0.45);
+}
+
+/*
+    Dreiteilige Aufteilung:
+
+    Abschnitt 1: ungefähr 24 %
+    Abschnitt 2: ungefähr 57 %
+    Abschnitt 3: ungefähr 19 %
+*/
+.charging-layout {
+    position: relative;
+    z-index: 2;
+
+    display: grid;
+    grid-template-columns:
+        minmax(180px, 0.85fr)
+        minmax(340px, 2fr)
+        minmax(150px, 0.65fr);
+
+    gap: 12px;
+
+    width: 100%;
+    height: 100%;
+}
+
+/* Gemeinsamer Glas-Effekt aller drei Abschnitte */
+.charging-glass {
+    min-width: 0;
+    padding: 16px;
+
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.19);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    border-radius: 18px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 14px 30px rgba(17, 85, 78, 0.16);
+
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.charging-panel-title {
+    margin: 0 0 10px;
+
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-shadow: 0 2px 5px rgba(15, 79, 73, 0.25);
+}
+
+.charging-label {
+    display: block;
+    margin-bottom: 6px;
+
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* PLZ- und Suchfeld */
+.charging-input {
+    width: 100%;
+    padding: 10px 12px;
+
+    color: #194f49;
+    background: rgba(255, 255, 255, 0.82);
+
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 11px;
+    outline: none;
+
+    font: inherit;
+
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.charging-input:focus {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 0 0 3px rgba(46, 115, 103, 0.25),
+        0 8px 18px rgba(19, 82, 76, 0.15);
+}
+
+/* =========================================================
+   RADIUS-CHECKBOXEN
+   ========================================================= */
+
+.radius-fieldset {
+    display: grid;
+    gap: 8px;
+
+    margin: 16px 0 0;
+    padding: 0;
+
+    border: 0;
+}
+
+.radius-fieldset legend {
+    margin-bottom: 8px;
+
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.radius-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 8px 10px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.radius-option:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateX(2px);
+}
+
+/* Das ursprüngliche Checkbox-Feld wird unsichtbar */
+.radius-checkbox {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Eigene sichtbare Checkbox */
+.radius-checkmark {
+    display: grid;
+    place-items: center;
+
+    width: 18px;
+    height: 18px;
+
+    flex: 0 0 18px;
+
+    background: rgba(255, 255, 255, 0.65);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 5px;
+}
+
+/* Haken für ausgewählte Radien */
+.radius-checkbox:checked + .radius-checkmark {
+    background: var(--brand-dark);
+}
+
+.radius-checkbox:checked + .radius-checkmark::after {
+    content: "✓";
+
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+/* Sichtbarer Tastaturfokus */
+.radius-checkbox:focus-visible + .radius-checkmark {
+    outline: 3px solid rgba(255, 255, 255, 0.5);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   RESULTATBEREICH
+   ========================================================= */
+
+.charging-result-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.charging-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-bottom: 10px;
+}
+
+#chargingResultSummary {
+    margin: -5px 0 0;
+
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.72rem;
+    text-align: left;
+}
+
+.charging-live-dot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 5px 7px;
+
+    color: #ffffff;
+    background: rgba(18, 84, 76, 0.25);
+    border-radius: 999px;
+
+    font-size: 0.62rem;
+    white-space: nowrap;
+}
+
+.charging-live-dot span {
+    width: 7px;
+    height: 7px;
+
+    background: #b8ffae;
+    border-radius: 50%;
+
+    box-shadow: 0 0 8px #b8ffae;
+    animation: charging-live-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes charging-live-pulse {
+    0%,
+    100% {
+        transform: scale(0.85);
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+}
+
+/* Nur die Resultatliste scrollt */
+.charging-results {
+    min-height: 0;
+    padding-right: 5px;
+
+    flex: 1;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        rgba(255, 255, 255, 0.72)
+        rgba(20, 85, 79, 0.15);
+}
+
+.charging-placeholder,
+.charging-status {
+    display: grid;
+    place-items: center;
+
+    min-height: 220px;
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.9);
+    text-align: center;
+}
+
+/* Einzelne Ladestationskachel */
+.charging-card {
+    padding: 13px;
+
+    color: #1d514c;
+    background: rgba(255, 255, 255, 0.82);
+
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    border-radius: 13px;
+
+    box-shadow: 0 8px 18px rgba(20, 87, 80, 0.12);
+
+    text-align: left;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.charging-card + .charging-card {
+    margin-top: 9px;
+}
+
+.charging-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow: 0 12px 22px rgba(20, 87, 80, 0.19);
+}
+
+.charging-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.charging-card h4 {
+    margin: 0;
+
+    color: var(--brand-dark);
+    font-size: 0.92rem;
+}
+
+.charging-distance {
+    padding: 4px 7px;
+
+    flex: 0 0 auto;
+
+    color: #ffffff;
+    background: var(--brand-dark);
+    border-radius: 999px;
+
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.charging-address {
+    margin: 6px 0;
+
+    color: #3e625e;
+    font-size: 0.75rem;
+}
+
+.charging-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.charging-badge {
+    padding: 4px 7px;
+
+    color: #2a625b;
+    background: rgba(193, 231, 207, 0.7);
+    border-radius: 7px;
+
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.charging-map-link {
+    display: inline-block;
+    margin-top: 7px;
+
+    color: var(--brand-dark);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.charging-map-link:hover {
+    text-decoration: underline;
+}
+
+/* =========================================================
+   AKTIONSBEREICH
+   ========================================================= */
+
+.charging-action-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.charging-action-button {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 10px;
+
+    font-size: 0.72rem;
+    white-space: normal;
+}
+
+.specific-search-panel {
+    padding-top: 4px;
+}
+
+.specific-search-panel label {
+    display: block;
+    margin-bottom: 5px;
+
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.specific-search-panel small {
+    display: block;
+    margin-top: 6px;
+
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.62rem;
+    line-height: 1.3;
+}
+
+/* =========================================================
+   DEZENTE TECHNOLOGIE-ANIMATION
+   ========================================================= */
+
+.charging-ambient {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.charging-ambient::before,
+.charging-ambient::after {
+    content: "";
+
+    position: absolute;
+
+    width: 420px;
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(220, 255, 244, 0.5),
+            transparent
+        );
+
+    animation: charging-circuit-line 9s linear infinite;
+}
+
+.charging-ambient::before {
+    top: 28%;
+    left: -430px;
+}
+
+.charging-ambient::after {
+    top: 74%;
+    left: -430px;
+    animation-delay: -4.5s;
+}
+
+@keyframes charging-circuit-line {
+    to {
+        transform: translateX(1450px);
+    }
+}
+
+.charging-ambient span {
+    position: absolute;
+
+    color: rgba(255, 255, 255, 0.12);
+    font-size: 2.2rem;
+
+    animation: charging-icon-float 15s ease-in-out infinite;
+}
+
+.charging-ambient span:nth-child(1) {
+    top: 8%;
+    left: 8%;
+}
+
+.charging-ambient span:nth-child(2) {
+    top: 67%;
+    left: 24%;
+    animation-delay: -3s;
+}
+
+.charging-ambient span:nth-child(3) {
+    top: 16%;
+    left: 58%;
+    animation-delay: -6s;
+}
+
+.charging-ambient span:nth-child(4) {
+    top: 70%;
+    left: 76%;
+    animation-delay: -9s;
+}
+
+.charging-ambient span:nth-child(5) {
+    top: 32%;
+    left: 91%;
+    animation-delay: -12s;
+}
+
+@keyframes charging-icon-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-5deg);
+    }
+
+    50% {
+        transform: translateY(-16px) rotate(7deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .charging-ambient::before,
+    .charging-ambient::after,
+    .charging-ambient span,
+    .charging-live-dot span {
+        animation: none;
+    }
+}
+
+/* Mobile Darstellung */
+@media (max-width: 850px) {
+    .charging-frame {
+        height: auto;
+        min-height: 900px;
+    }
+
+    .charging-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 430px auto;
+    }
+
+    .charging-filter-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 14px;
+    }
+
+    .charging-filter-panel .charging-panel-title,
+    .radius-fieldset {
+        grid-column: 1 / -1;
+    }
+
+    .radius-fieldset {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/*
+    Stellt sicher, dass auch die beiden verbleibenden
+    Tankstellenbuttons den Kissen-Effekt erhalten.
+*/
+#chargingButton.is-pressed,
+#resetChargingButton.is-pressed {
+    animation: soft-button-press 320ms
+        cubic-bezier(0.34, 1.56, 0.64, 1);
+}

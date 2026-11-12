@@ -1118,180 +1118,982 @@ weatherButton.addEventListener("click", async () => {
     );
 });
 
+
 /* =========================================================
-   4. FÜNF NÄCHSTGELEGENE STROM-TANKSTELLEN
+   4. LADESTATIONEN NACH PLZ UND UMRKREIS
    ========================================================= */
 
-const chargingButton = document.querySelector("#chargingButton");
-const chargingOutput = document.querySelector("#chargingOutput");
+/*
+    Die Funktion ist vollständig abgeschlossen.
 
-/* Wandelt Grad in Bogenmass um */
-function degreesToRadians(degrees) {
-    return degrees * Math.PI / 180;
-}
+    Dadurch können die Variablennamen nicht mit Variablen
+    aus anderen Teilen der Website kollidieren.
+*/
+(() => {
+    /*
+        Initialisiert die Funktion erst, wenn das HTML
+        vollständig verfügbar ist.
+    */
+    function initialiseChargingFeature() {
+        /* Aktueller offizieller BFE-Datensatz */
+        const chargingDataUrl =
+            "https://data.geo.admin.ch/" +
+            "ch.bfe.ladestellen-elektromobilitaet/" +
+            "data/oicp/" +
+            "ch.bfe.ladestellen-elektromobilitaet.json";
+
+        /* Offizielle GeoAdmin-Suche für Schweizer PLZ */
+        const postalSearchUrl =
+            "https://api3.geo.admin.ch/" +
+            "rest/services/ech/SearchServer";
+
+        /* Benötigte HTML-Elemente */
+        const loadButton =
+            document.querySelector("#chargingButton");
+
+        const resetButton =
+            document.querySelector(
+                "#resetChargingButton"
+            );
+
+        const postalInput =
+            document.querySelector("#postalCodeInput");
+
+        const radiusInputs =
+            document.querySelectorAll(
+                ".radius-checkbox"
+            );
 
 /*
-    Berechnet die Luftlinienentfernung zwischen zwei Koordinaten.
-
-    Dafür wird die Haversine-Formel verwendet.
-    Das Resultat wird in Kilometern zurückgegeben.
+    Versucht zuerst die ID und danach die CSS-Klasse.
 */
-function calculateDistance(lat1, lon1, lat2, lon2) {
-    const earthRadius = 6371;
+        const resultContainer =
+            document.querySelector("#chargingResults") ||
+            document.querySelector(".charging-results");
 
-    const latitudeDifference = degreesToRadians(lat2 - lat1);
-    const longitudeDifference = degreesToRadians(lon2 - lon1);
+        const resultCounter =
+            document.querySelector(
+                "#chargingResultCount"
+            );
 
-    const value =
-        Math.sin(latitudeDifference / 2) ** 2 +
-        Math.cos(degreesToRadians(lat1)) *
-        Math.cos(degreesToRadians(lat2)) *
-        Math.sin(longitudeDifference / 2) ** 2;
 
-    const angle = 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+/*
+    resultCounter wird absichtlich nicht geprüft,
+    weil dein Design stattdessen "BFE-Daten" anzeigt.
+*/
+            if (
+                !loadButton ||
+                !resetButton ||
+                !postalInput ||
+                !resultContainer ||
+                radiusInputs.length === 0
+            ) {
 
-    return earthRadius * angle;
-}
+            return;
+        }
 
-/* Baut eine lesbare Adresse aus OpenStreetMap-Feldern */
-function getStationAddress(tags) {
-    const street = [
-        tags["addr:street"],
-        tags["addr:housenumber"]
-    ]
-        .filter(Boolean)
-        .join(" ");
-
-    const city = [
-        tags["addr:postcode"],
-        tags["addr:city"]
-    ]
-        .filter(Boolean)
-        .join(" ");
-
-    return [street, city].filter(Boolean).join(", ") ||
-        "Keine Adresse hinterlegt";
-}
-
-chargingButton.addEventListener("click", async () => {
-    await runWithLoading(
-        chargingButton,
-        "Stationen werden gesucht …",
-        async () => {
-            chargingOutput.textContent =
-                "Ladestationen werden gesucht …";
-
-            try {
-                /*
-                    Overpass QL-Abfrage:
-
-                    - nwr steht für Nodes, Ways und Relations.
-                    - around sucht im Umkreis von 10 Kilometern.
-                    - amenity=charging_station filtert Ladestationen.
-                    - out center 50 liefert maximal 50 Resultate.
-                */
-                const query = `
-                    [out:json][timeout:25];
-                    nwr(
-                        around:10000,
-                        ${FIXED_LOCATION.latitude},
-                        ${FIXED_LOCATION.longitude}
-                    )
-                    ["amenity"="charging_station"];
-                    out center 50;
-                `;
-
-                const url =
-                    "https://overpass-api.de/api/interpreter" +
-                    `?data=${encodeURIComponent(query)}`;
-
-                const response = checkResponse(await fetch(url));
-                const data = await response.json();
-
-                /*
-                    Nodes besitzen lat/lon direkt.
-                    Ways und Relations liefern ihre Koordinaten in center.
-                */
-                const stations = data.elements
-                    .map((element) => {
-                        const latitude =
-                            element.lat ?? element.center?.lat;
-
-                        const longitude =
-                            element.lon ?? element.center?.lon;
-
-                        if (latitude === undefined ||
-                            longitude === undefined) {
-                            return null;
-                        }
-
-                        return {
-                            tags: element.tags ?? {},
-                            latitude,
-                            longitude,
-                            distance: calculateDistance(
-                                FIXED_LOCATION.latitude,
-                                FIXED_LOCATION.longitude,
-                                latitude,
-                                longitude
-                            )
-                        };
-                    })
-                    /* Entfernt Elemente ohne brauchbare Koordinaten */
-                    .filter(Boolean)
-                    /* Sortiert von der kürzesten zur längsten Distanz */
-                    .sort((first, second) =>
-                        first.distance - second.distance
-                    )
-                    /* Behält nur die ersten fünf Stationen */
-                    .slice(0, 5);
-
-                if (stations.length === 0) {
-                    throw new Error("Keine Ladestationen gefunden.");
+                    /*
+                Aktualisiert den Resultatzähler nur dann,
+                wenn er im aktuellen HTML tatsächlich existiert.
+            */
+            function updateChargingResultCount(value) {
+                if (resultCounter) {
+                    resultCounter.textContent = String(value);
                 }
+            }
 
-                const list = document.createElement("ol");
-                list.className = "charging-list";
+        /*
+            Der BFE-Datensatz wird pro Seitenaufruf
+            nur einmal heruntergeladen.
+        */
+        let stationCache = null;
 
-                stations.forEach((station) => {
-                    const tags = station.tags;
+        /* =================================================
+           BUTTON-ANIMATION
+           ================================================= */
 
-                    const stationName =
-                        tags.name ||
-                        tags.operator ||
-                        "Ladestation";
+        /*
+            Startet den bereits vorhandenen
+            weichen Kissen-Effekt.
+        */
+        function animateChargingButton(button) {
+            button.classList.remove("is-pressed");
 
-                    const item = document.createElement("li");
-                    item.className = "charging-item";
+            /*
+                Erzwingt einen Neustart der CSS-Animation.
+            */
+            void button.offsetWidth;
 
-                    const name = document.createElement("strong");
-                    name.textContent = stationName;
+            button.classList.add("is-pressed");
 
-                    const address = document.createElement("div");
-                    address.textContent = getStationAddress(tags);
+            /*
+                Entfernt die Klasse auch dann wieder,
+                wenn animationend nicht ausgelöst wird.
+            */
+            window.setTimeout(() => {
+                button.classList.remove("is-pressed");
+            }, 400);
+        }
 
-                    const distance = document.createElement("div");
-                    distance.className = "text-secondary";
-                    distance.textContent =
-                        `${station.distance.toFixed(2)} km Luftlinie`;
+        /* =================================================
+           ALLGEMEINE HILFSFUNKTIONEN
+           ================================================= */
 
-                    item.append(name, address, distance);
-                    list.append(item);
-                });
-
-                chargingOutput.replaceChildren(list);
-            } catch (error) {
-                console.error("Ladestationen-Fehler:", error);
-
-                showError(
-                    chargingOutput,
-                    "Die Ladestationen konnten nicht geladen werden. " +
-                    "Der öffentliche Kartendienst ist möglicherweise ausgelastet."
+        function checkChargingResponse(response) {
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP-Fehler ${response.status}`
                 );
             }
+
+            return response;
         }
-    );
-});
+
+        function toRadians(degrees) {
+            return degrees * Math.PI / 180;
+        }
+
+        /*
+            Berechnet die Luftlinienentfernung
+            zwischen zwei Koordinaten.
+        */
+        function calculateDistance(
+            latitude1,
+            longitude1,
+            latitude2,
+            longitude2
+        ) {
+            const earthRadius = 6371;
+
+            const latitudeDifference =
+                toRadians(latitude2 - latitude1);
+
+            const longitudeDifference =
+                toRadians(longitude2 - longitude1);
+
+            const value =
+                Math.sin(
+                    latitudeDifference / 2
+                ) ** 2 +
+                Math.cos(toRadians(latitude1)) *
+                Math.cos(toRadians(latitude2)) *
+                Math.sin(
+                    longitudeDifference / 2
+                ) ** 2;
+
+            const angle = 2 * Math.atan2(
+                Math.sqrt(value),
+                Math.sqrt(1 - value)
+            );
+
+            return earthRadius * angle;
+        }
+
+        /*
+            Gibt den grössten ausgewählten Radius zurück.
+        */
+        function getSelectedRadius() {
+            const selectedRadii =
+                Array.from(radiusInputs)
+                    .filter(
+                        (checkbox) =>
+                            checkbox.checked
+                    )
+                    .map(
+                        (checkbox) =>
+                            Number(checkbox.value)
+                    );
+
+            if (selectedRadii.length === 0) {
+                return 0;
+            }
+
+            return Math.max(...selectedRadii);
+        }
+
+        /*
+            Zeigt einen Hinweis oder Fehler
+            im mittleren Abschnitt an.
+        */
+        function showChargingMessage(
+            message,
+            icon = "⚡"
+        ) {
+            const wrapper =
+                document.createElement("div");
+
+            wrapper.className =
+                "charging-empty-state";
+
+            const iconElement =
+                document.createElement("span");
+
+            iconElement.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            iconElement.textContent = icon;
+
+            const text =
+                document.createElement("p");
+
+            text.textContent = message;
+
+            wrapper.append(
+                iconElement,
+                text
+            );
+
+            resultContainer.replaceChildren(
+                wrapper
+            );
+
+            updateChargingResultCount(0);        }
+
+        /* =================================================
+           PLZ SUCHEN
+           ================================================= */
+        /*
+            Übersetzt eine Schweizer PLZ
+            in Koordinaten.
+        */
+        async function findPostalLocation(
+            postalCode
+        ) {
+            /*
+                8401 ist eine Spezial-PLZ von Winterthur und besitzt
+                bei GeoAdmin keine eigenen geografischen Koordinaten.
+
+                Für die Entfernungsberechnung verwenden wir deshalb
+                den Mittelpunkt der geografischen Winterthurer PLZ 8400.
+            */
+            const postalCodeForLocation =
+                postalCode === "8401"
+                    ? "8400"
+                    : postalCode;
+
+            const parameters =
+                new URLSearchParams({
+                    searchText: postalCodeForLocation,
+                    type: "locations",
+                    origins: "zipcode",
+                    limit: "10",
+                    sr: "4326"
+                });
+
+            const data = await response.json();
+
+            const results =
+                Array.isArray(data.results)
+                    ? data.results
+                    : [];
+
+            /*
+                Zuerst wird nach einem exakten
+                PLZ-Treffer gesucht.
+            */
+            const result =
+                results.find(
+                    (entry) =>
+            String(entry.attrs?.detail) ===
+                postalCodeForLocation
+                ) ?? results[0];
+
+            if (!result?.attrs) {
+                throw new Error(
+                    `PLZ ${postalCode} wurde ` +
+                    "nicht gefunden."
+                );
+            }
+
+            const latitude =
+                Number(result.attrs.lat);
+
+            const longitude =
+                Number(result.attrs.lon);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude)
+            ) {
+                throw new Error(
+                    "Für diese PLZ fehlen " +
+                    "die Koordinaten."
+                );
+            }
+
+            return {
+                latitude,
+                longitude
+            };
+        }
+
+        /* =================================================
+           BFE-DATENSATZ LADEN
+           ================================================= */
+
+        function getStationName(record) {
+            const names = Array.isArray(
+                record.ChargingStationNames
+            )
+                ? record.ChargingStationNames
+                : [];
+
+            return (
+                names.find(
+                    (name) => name.lang === "de"
+                )?.value ||
+                names.find(
+                    (name) => name.lang === "en"
+                )?.value ||
+                names[0]?.value ||
+                record.Address?.Street ||
+                "Ladestation"
+            );
+        }
+
+        function getCoordinates(record) {
+            const coordinateText =
+                record.GeoCoordinates?.Google;
+
+            if (
+                typeof coordinateText !== "string"
+            ) {
+                return null;
+            }
+
+            const parts =
+                coordinateText
+                    .trim()
+                    .split(/\s+/);
+
+            const latitude = Number(parts[0]);
+            const longitude = Number(parts[1]);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude)
+            ) {
+                return null;
+            }
+
+            return {
+                latitude,
+                longitude
+            };
+        }
+
+        /*
+            Lädt alle Stationen und fasst mehrere
+            Ladepunkte derselben Station zusammen.
+        */
+        async function loadChargingData() {
+            if (stationCache) {
+                return stationCache;
+            }
+
+            const response =
+                checkChargingResponse(
+                    await fetch(
+                        chargingDataUrl,
+                        {
+                            headers: {
+                                Accept:
+                                    "application/json"
+                            }
+                        }
+                    )
+                );
+
+            const data = await response.json();
+
+            /*
+                Alle Anbietergruppen werden
+                zu einer Liste zusammengeführt.
+            */
+            const records =
+                Array.isArray(data.EVSEData)
+                    ? data.EVSEData.flatMap(
+                        (provider) =>
+                            provider
+                                .EVSEDataRecord ??
+                            []
+                    )
+                    : [];
+
+            if (records.length === 0) {
+                throw new Error(
+                    "Der BFE-Datensatz " +
+                    "enthält keine Stationen."
+                );
+            }
+
+            const groupedStations = new Map();
+
+            records.forEach((record) => {
+                const coordinates =
+                    getCoordinates(record);
+
+                if (!coordinates) {
+                    return;
+                }
+
+                const address =
+                    record.Address ?? {};
+
+                /*
+                    Ladestellen an derselben Position
+                    werden gemeinsam dargestellt.
+                */
+                const stationKey = [
+                    coordinates.latitude
+                        .toFixed(5),
+
+                    coordinates.longitude
+                        .toFixed(5),
+
+                    address.PostalCode ?? "",
+
+                    address.Street ?? ""
+                ].join("|");
+
+                if (
+                    !groupedStations.has(
+                        stationKey
+                    )
+                ) {
+                    groupedStations.set(
+                        stationKey,
+                        {
+                            name:
+                                getStationName(
+                                    record
+                                ),
+
+                            street:
+                                address.Street ||
+                                "Strasse unbekannt",
+
+                            postalCode:
+                                address.PostalCode ||
+                                "",
+
+                            city:
+                                address.City ||
+                                "Ort unbekannt",
+
+                            latitude:
+                                coordinates.latitude,
+
+                            longitude:
+                                coordinates.longitude,
+
+                            maximumPower: 0,
+                            plugs: new Set(),
+
+                            open24Hours: false
+                        }
+                    );
+                }
+
+                const station =
+                    groupedStations.get(
+                        stationKey
+                    );
+
+                /*
+                    Steckertypen sammeln.
+                */
+                const plugs =
+                    Array.isArray(record.Plugs)
+                        ? record.Plugs
+                        : [];
+
+                plugs.forEach((plug) => {
+                    if (plug) {
+                        station.plugs.add(plug);
+                    }
+                });
+
+                /*
+                    Höchste verfügbare Leistung suchen.
+                */
+                const facilities =
+                    Array.isArray(
+                        record.ChargingFacilities
+                    )
+                        ? record
+                            .ChargingFacilities
+                        : [];
+
+                facilities.forEach(
+                    (facility) => {
+                        const power = Number(
+                            String(
+                                facility.power ??
+                                facility.Power ??
+                                0
+                            ).replace(",", ".")
+                        );
+
+                        if (
+                            Number.isFinite(power) &&
+                            power >
+                            station.maximumPower
+                        ) {
+                            station.maximumPower =
+                                power;
+                        }
+                    }
+                );
+
+                if (
+                    record.IsOpen24Hours === true ||
+                    record.IsOpen24Hours ===
+                        "true"
+                ) {
+                    station.open24Hours = true;
+                }
+            });
+
+            stationCache =
+                Array.from(
+                    groupedStations.values()
+                ).map((station) => ({
+                    ...station,
+                    plugs:
+                        Array.from(
+                            station.plugs
+                        )
+                }));
+
+            return stationCache;
+        }
+
+        /* =================================================
+           KACHELN ERZEUGEN
+           ================================================= */
+
+        function createStationCard(station) {
+            const card =
+                document.createElement("article");
+
+            card.className = "station-card";
+
+            const header =
+                document.createElement("header");
+
+            header.className =
+                "station-card-header";
+
+            const title =
+                document.createElement("h4");
+
+            title.className =
+                "station-card-title";
+
+            title.textContent = station.name;
+
+            const distance =
+                document.createElement("span");
+
+            distance.className =
+                "station-distance";
+
+            distance.textContent =
+                `${station.distance.toFixed(2)} km`;
+
+            header.append(title, distance);
+
+            const address =
+                document.createElement("p");
+
+            address.className =
+                "station-address";
+
+            address.textContent = [
+                station.street,
+
+                [
+                    station.postalCode,
+                    station.city
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+            ]
+                .filter(Boolean)
+                .join(", ");
+
+            const details =
+                document.createElement("div");
+
+            details.className =
+                "station-details";
+
+            if (station.maximumPower > 0) {
+                const powerBadge =
+                    document.createElement(
+                        "span"
+                    );
+
+                powerBadge.className =
+                    "station-badge";
+
+                powerBadge.textContent =
+                    `⚡ ${station.maximumPower} kW`;
+
+                details.append(powerBadge);
+            }
+
+            if (station.open24Hours) {
+                const openBadge =
+                    document.createElement(
+                        "span"
+                    );
+
+                openBadge.className =
+                    "station-badge";
+
+                openBadge.textContent =
+                    "24 h geöffnet";
+
+                details.append(openBadge);
+            }
+
+            station.plugs
+                .slice(0, 2)
+                .forEach((plug) => {
+                    const plugBadge =
+                        document.createElement(
+                            "span"
+                        );
+
+                    plugBadge.className =
+                        "station-badge";
+
+                    plugBadge.textContent =
+                        plug;
+
+                    details.append(plugBadge);
+                });
+
+            const mapLink =
+                document.createElement("a");
+
+            mapLink.className =
+                "station-map-link";
+
+            mapLink.target = "_blank";
+            mapLink.rel =
+                "noopener noreferrer";
+
+            mapLink.textContent =
+                "Auf Karte öffnen ↗";
+
+            mapLink.href =
+                "https://www.openstreetmap.org/" +
+                `?mlat=${station.latitude}` +
+                `&mlon=${station.longitude}` +
+                `#map=17/` +
+                `${station.latitude}/` +
+                `${station.longitude}`;
+
+            card.append(
+                header,
+                address,
+                details,
+                mapLink
+            );
+
+            return card;
+        }
+
+        /*
+            Zeigt maximal die fünf nächsten Stationen.
+        */
+        function renderStations(stations) {
+            resultContainer.replaceChildren();
+
+            if (stations.length === 0) {
+                showChargingMessage(
+                    "Im gewählten Umkreis wurden " +
+                    "keine Ladestationen gefunden.",
+                    "🔎"
+                );
+
+                return;
+            }
+
+            const nearestStations =
+                stations.slice(0, 5);
+
+            nearestStations.forEach(
+                (station) => {
+                    resultContainer.append(
+                        createStationCard(
+                            station
+                        )
+                    );
+                }
+            );
+
+            updateChargingResultCount(
+                nearestStations.length
+            );
+        }
+
+        /* =================================================
+           RADIUS-CHECKBOXEN
+           ================================================= */
+
+        radiusInputs.forEach((checkbox) => {
+            checkbox.addEventListener(
+                "change",
+                () => {
+                    const changedRadius =
+                        Number(
+                            checkbox.value
+                        );
+
+                    radiusInputs.forEach(
+                        (otherCheckbox) => {
+                            const otherRadius =
+                                Number(
+                                    otherCheckbox
+                                        .value
+                                );
+
+                            /*
+                                10 km aktiviert automatisch
+                                auch 3 km und 5 km.
+                            */
+                            if (
+                                checkbox.checked &&
+                                otherRadius <=
+                                    changedRadius
+                            ) {
+                                otherCheckbox.checked =
+                                    true;
+                            }
+
+                            /*
+                                Wird beispielsweise 5 km
+                                entfernt, werden auch 10
+                                und 15 km entfernt.
+                            */
+                            if (
+                                !checkbox.checked &&
+                                otherRadius >=
+                                    changedRadius
+                            ) {
+                                otherCheckbox.checked =
+                                    false;
+                            }
+                        }
+                    );
+                }
+            );
+        });
+
+        /* =================================================
+           PLZ-EINGABE
+           ================================================= */
+
+        postalInput.addEventListener(
+            "input",
+            () => {
+                postalInput.value =
+                    postalInput.value
+                        .replace(/\D/g, "")
+                        .slice(0, 4);
+            }
+        );
+
+        /* =================================================
+           ZURÜCKSETZEN
+           ================================================= */
+
+        resetButton.addEventListener(
+            "click",
+            () => {
+                animateChargingButton(
+                    resetButton
+                );
+
+                postalInput.value = "";
+
+                /*
+                    Ausgangszustand:
+                    3 km und 5 km sind ausgewählt.
+                */
+                radiusInputs.forEach(
+                    (checkbox) => {
+                        checkbox.checked =
+                            Number(
+                                checkbox.value
+                            ) <= 5;
+                    }
+                );
+
+                showChargingMessage(
+                    "Gib links eine PLZ ein " +
+                    "und klicke anschliessend " +
+                    "auf „Ladestationen laden“."
+                );
+
+                postalInput.focus();
+            }
+        );
+
+        /* =================================================
+           LADESTATIONEN SUCHEN
+           ================================================= */
+
+        loadButton.addEventListener(
+            "click",
+            async () => {
+                animateChargingButton(
+                    loadButton
+                );
+
+                const postalCode =
+                    postalInput.value.trim();
+
+                const radius =
+                    getSelectedRadius();
+
+                if (!/^\d{4}$/.test(postalCode)) {
+                    showChargingMessage(
+                        "Bitte gib eine gültige " +
+                        "vierstellige PLZ ein.",
+                        "⌖"
+                    );
+
+                    postalInput.focus();
+                    return;
+                }
+
+                if (radius === 0) {
+                    showChargingMessage(
+                        "Bitte wähle mindestens " +
+                        "einen Umkreis aus.",
+                        "◎"
+                    );
+
+                    return;
+                }
+
+                const originalButtonText =
+                    loadButton.textContent;
+
+                loadButton.disabled = true;
+
+                loadButton.textContent =
+                    "Stationen werden geladen …";
+
+                showChargingMessage(
+                    "PLZ und BFE-Daten " +
+                    "werden geladen …",
+                    "⏳"
+                );
+
+                try {
+                    /*
+                        PLZ und Stationsdaten werden
+                        gleichzeitig geladen.
+                    */
+                    const [
+                        location,
+                        stations
+                    ] = await Promise.all([
+                        findPostalLocation(
+                            postalCode
+                        ),
+
+                        loadChargingData()
+                    ]);
+
+                    /*
+                        Entfernung berechnen,
+                        Radius anwenden und sortieren.
+                    */
+                    const nearbyStations =
+                        stations
+                            .map((station) => ({
+                                ...station,
+
+                                distance:
+                                    calculateDistance(
+                                        location
+                                            .latitude,
+
+                                        location
+                                            .longitude,
+
+                                        station
+                                            .latitude,
+
+                                        station
+                                            .longitude
+                                    )
+                            }))
+
+                            .filter(
+                                (station) =>
+                                    station.distance <=
+                                    radius
+                            )
+
+                            .sort(
+                                (first, second) =>
+                                    first.distance -
+                                    second.distance
+                            );
+
+                    renderStations(
+                        nearbyStations
+                    );
+                } catch (error) {
+                    console.error(
+                        "Tankstellen-Fehler:",
+                        error
+                    );
+
+                    /*
+                        Zeigt nun die tatsächliche Ursache
+                        direkt im Frame an.
+                    */
+                    showChargingMessage(
+                        "Die Ladestationen konnten " +
+                        "nicht geladen werden: " +
+                        error.message,
+                        "⚠️"
+                    );
+                } finally {
+                    loadButton.disabled = false;
+
+                    loadButton.textContent =
+                        originalButtonText;
+                }
+            }
+        );
+    }
+
+    /*
+        Funktioniert unabhängig davon, ob app.js
+        im head oder am Ende des body eingebunden ist.
+    */
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialiseChargingFeature,
+            { once: true }
+        );
+    } else {
+        initialiseChargingFeature();
+    }
+})();
 
 /* =========================================================
    5. KARTENAUSSCHNITT
