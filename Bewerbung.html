@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>Bewerbung Praktikum</title>
+
+    <!-- Bootstrap-Grunddesign -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Eigene, vom API-Dashboard getrennte Styles -->
+    <link rel="stylesheet" href="bewerbung.css">
+</head>
+
+<body>
+    <header class="career-header">
+        <div class="container career-header-content">
+            <a class="back-link" href="index.html">
+                Zurück zur Hauptseite
+            </a>
+
+            <span class="career-brand">
+                Praktikum
+            </span>
+        </div>
+    </header>
+
+    <main class="application-page">
+        <div class="container">
+            <section class="application-intro">
+                <p class="application-kicker">
+                    Bewerbung Praktikanten
+                </p>
+
+                <h1>Schön, dass du dich bewirbst.</h1>
+
+                <p>
+                    Erzähle uns etwas über dich. Pflichtfelder sind mit
+                    einem Sternchen gekennzeichnet.
+                </p>
+            </section>
+
+            <!--
+                Der tatsächliche Server-Endpunkt wird später eingesetzt.
+                Das separate bewerbung.js verhindert aktuell das Senden.
+            -->
+            <form
+                id="internshipApplication"
+                class="application-form needs-validation"
+                action="/api/bewerbungen"
+                method="post"
+                enctype="multipart/form-data"
+                novalidate
+            >
+                <!-- PERSÖNLICHE ANGABEN -->
+                <section class="form-section">
+                    <div class="section-heading">
+                        <span class="section-icon" aria-hidden="true">
+                            01
+                        </span>
+
+                        <div>
+                            <h2>Persönliche Angaben</h2>
+                            <p>Wer bist du?</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label
+                                for="gender"
+                                class="form-label"
+                            >
+                                Geschlecht *
+                            </label>
+
+                            <select
+                                id="gender"
+                                name="gender"
+                                class="form-select"
+                                required
+                            >
+                                <option value="" selected disabled>
+                                    Bitte auswählen
+                                </option>
+
+                                <option value="frau">Frau</option>
+                                <option value="herr">Herr</option>
+                                <option value="divers">Divers</option>
+                                <option value="keine-angabe">
+                                    Keine Angabe
+                                </option>
+                            </select>
+
+                            <div class="invalid-feedback">
+                                Bitte triff eine Auswahl.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label
+                                for="lastName"
+                                class="form-label"
+                            >
+                                Name *
+                            </label>
+
+                            <input
+                                id="lastName"
+                                name="lastName"
+                                class="form-control"
+                                type="text"
+                                autocomplete="family-name"
+                                minlength="2"
+                                maxlength="50"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib deinen Nachnamen ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label
+                                for="firstName"
+                                class="form-label"
+                            >
+                                Vorname *
+                            </label>
+
+                            <input
+                                id="firstName"
+                                name="firstName"
+                                class="form-control"
+                                type="text"
+                                autocomplete="given-name"
+                                minlength="2"
+                                maxlength="50"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib deinen Vornamen ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label
+                                for="street"
+                                class="form-label"
+                            >
+                                Strasse *
+                            </label>
+
+                            <input
+                                id="street"
+                                name="street"
+                                class="form-control"
+                                type="text"
+                                autocomplete="address-line1"
+                                minlength="2"
+                                maxlength="80"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib deine Strasse ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label
+                                for="houseNumber"
+                                class="form-label"
+                            >
+                                Hausnummer *
+                            </label>
+
+                            <input
+                                id="houseNumber"
+                                name="houseNumber"
+                                class="form-control"
+                                type="text"
+                                autocomplete="address-line2"
+                                maxlength="10"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib die Hausnummer ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label
+                                for="postalCode"
+                                class="form-label"
+                            >
+                                PLZ *
+                            </label>
+
+                            <input
+                                id="postalCode"
+                                name="postalCode"
+                                class="form-control"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="postal-code"
+                                pattern="[0-9]{4}"
+                                minlength="4"
+                                maxlength="4"
+                                placeholder="z. B. 8400"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib eine vierstellige PLZ ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label
+                                for="city"
+                                class="form-label"
+                            >
+                                Ort *
+                            </label>
+
+                            <input
+                                id="city"
+                                name="city"
+                                class="form-control"
+                                type="text"
+                                autocomplete="address-level2"
+                                minlength="2"
+                                maxlength="60"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib deinen Wohnort ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label
+                                for="birthDate"
+                                class="form-label"
+                            >
+                                Geburtsdatum *
+                            </label>
+
+                            <input
+                                id="birthDate"
+                                name="birthDate"
+                                class="form-control"
+                                type="date"
+                                autocomplete="bday"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte wähle dein Geburtsdatum.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KONTAKT -->
+                <section class="form-section">
+                    <div class="section-heading">
+                        <span class="section-icon" aria-hidden="true">
+                            02
+                        </span>
+
+                        <div>
+                            <h2>Kontakt</h2>
+                            <p>Wie können wir dich erreichen?</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label
+                                for="email"
+                                class="form-label"
+                            >
+                                E-Mail *
+                            </label>
+
+                            <input
+                                id="email"
+                                name="email"
+                                class="form-control"
+                                type="email"
+                                autocomplete="email"
+                                placeholder="name@beispiel.ch"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib eine gültige E-Mail-Adresse ein.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label
+                                for="phone"
+                                class="form-label"
+                            >
+                                Handy-Nummer *
+                            </label>
+
+                            <input
+                                id="phone"
+                                name="phone"
+                                class="form-control"
+                                type="tel"
+                                inputmode="tel"
+                                autocomplete="tel"
+                                pattern="[+0-9 ()/.\-]{8,20}"
+                                placeholder="+41 79 123 45 67"
+                                required
+                            >
+
+                            <div class="invalid-feedback">
+                                Bitte gib eine gültige Telefonnummer ein.
+                            </div>
+                        </div>
+
+                        <fieldset class="col-12">
+                            <legend class="form-label">
+                                Bevorzugte Art der Kontaktaufnahme *
+                            </legend>
+
+                            <div class="contact-options">
+                                <label class="contact-choice">
+                                    <input
+                                        type="radio"
+                                        name="preferredContact"
+                                        value="email"
+                                        required
+                                    >
+
+                                    <span>
+                                        <strong>E-Mail</strong>
+                                        <small>
+                                            Kontakt per E-Mail
+                                        </small>
+                                    </span>
+                                </label>
+
+                                <label class="contact-choice">
+                                    <input
+                                        type="radio"
+                                        name="preferredContact"
+                                        value="phone"
+                                        required
+                                    >
+
+                                    <span>
+                                        <strong>Telefon</strong>
+                                        <small>
+                                            Wir rufen dich an
+                                        </small>
+                                    </span>
+                                </label>
+
+                                <label class="contact-choice">
+                                    <input
+                                        type="radio"
+                                        name="preferredContact"
+                                        value="whatsapp"
+                                        required
+                                    >
+
+                                    <span>
+                                        <strong>WhatsApp</strong>
+                                        <small>
+                                            Nachricht aufs Handy
+                                        </small>
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </section>
+
+                <!-- BEWERBUNGSUNTERLAGEN -->
+                <section class="form-section">
+                    <div class="section-heading">
+                        <span class="section-icon" aria-hidden="true">
+                            03
+                        </span>
+
+                        <div>
+                            <h2>Deine Bewerbung</h2>
+                            <p>Was motiviert dich?</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="label-with-counter">
+                                <label
+                                    for="motivation"
+                                    class="form-label"
+                                >
+                                    Motivationsschreiben *
+                                </label>
+
+                                <span id="motivationCounter">
+                                    0 / 1500
+                                </span>
+                            </div>
+
+                            <textarea
+                                id="motivation"
+                                name="motivation"
+                                class="form-control"
+                                rows="7"
+                                minlength="100"
+                                maxlength="1500"
+                                placeholder="Warum möchtest du dieses Praktikum machen?"
+                                required
+                            ></textarea>
+
+                            <div class="form-text">
+                                Mindestens 100 Zeichen.
+                            </div>
+
+                            <div class="invalid-feedback">
+                                Erzähle uns in mindestens 100 Zeichen
+                                von deiner Motivation.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label
+                                for="cv"
+                                class="form-label"
+                            >
+                                Lebenslauf als PDF *
+                            </label>
+
+                            <input
+                                id="cv"
+                                name="cv"
+                                class="form-control"
+                                type="file"
+                                accept=".pdf,application/pdf"
+                                required
+                            >
+
+                            <div class="form-text">
+                                Ausschliesslich PDF, maximal 5 MB.
+                            </div>
+
+                            <div class="invalid-feedback">
+                                Bitte wähle eine gültige PDF-Datei
+                                mit maximal 5 MB.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label
+                                for="portfolio"
+                                class="form-label"
+                            >
+                                Link zum Portfolio
+                                <span class="optional-label">
+                                    optional
+                                </span>
+                            </label>
+
+                            <input
+                                id="portfolio"
+                                name="portfolio"
+                                class="form-control"
+                                type="url"
+                                inputmode="url"
+                                autocomplete="url"
+                                placeholder="https://mein-portfolio.ch"
+                            >
+
+                            <div class="invalid-feedback">
+                                Der Link muss mit http:// oder https://
+                                beginnen.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DATENSCHUTZ UND ABSENDEN -->
+                <section class="privacy-section">
+                    <div class="form-check">
+                        <input
+                            id="privacyAccepted"
+                            name="privacyAccepted"
+                            class="form-check-input"
+                            type="checkbox"
+                            required
+                        >
+
+                        <label
+                            class="form-check-label"
+                            for="privacyAccepted"
+                        >
+                            Ich habe die
+
+                            <a
+                                href="https://www.edoeb.admin.ch/de/datenschutz"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Datenschutzinformationen
+                            </a>
+
+                            gelesen und akzeptiere die Bearbeitung meiner
+                            Angaben für den Bewerbungsprozess. *
+                        </label>
+
+                        <div class="invalid-feedback">
+                            Du musst die Datenschutzbestimmungen akzeptieren.
+                        </div>
+                    </div>
+
+                    <div
+                        id="formSuccess"
+                        class="application-success"
+                        role="status"
+                        hidden
+                    >
+                        Deine Angaben sind vollständig und wurden erfolgreich
+                        geprüft. Der Server-Endpunkt wird im nächsten
+                        Arbeitsschritt angeschlossen.
+                    </div>
+
+                    <button
+                        id="submitApplication"
+                        class="application-submit"
+                        type="submit"
+                    >
+                        <span aria-hidden="true">✉</span>
+                        Bewerbung absenden
+                    </button>
+
+                    <p class="required-note">
+                        * Pflichtfeld
+                    </p>
+                </section>
+            </form>
+        </div>
+    </main>
+
+    <script src="bewerbung.js"></script>
+</body>
+</html>
