@@ -49,13 +49,13 @@
             </section>
 
             <!--
-                Der tatsächliche Server-Endpunkt wird später eingesetzt.
-                Das separate bewerbung.js verhindert aktuell das Senden.
+                Die action-Adresse ist der Empfänger der Formulardaten.
+                Diese URL wird später durch den richtigen Backend-Endpunkt ersetzt.
             -->
             <form
                 id="internshipApplication"
                 class="application-form needs-validation"
-                action="/api/bewerbungen"
+                action="https://webhook.site/6fb5dbdb-e554-4430-bb00-a53ad67b29dc"
                 method="post"
                 enctype="multipart/form-data"
                 novalidate
@@ -502,12 +502,14 @@
 
                 <!-- DATENSCHUTZ UND ABSENDEN -->
                 <section class="privacy-section">
+                    <!-- Datenschutz-Checkbox -->
                     <div class="form-check">
                         <input
                             id="privacyAccepted"
                             name="privacyAccepted"
                             class="form-check-input"
                             type="checkbox"
+                            value="accepted"
                             required
                         >
 
@@ -534,24 +536,40 @@
                         </div>
                     </div>
 
+                    <!-- Erfolgsmeldung -->
                     <div
                         id="formSuccess"
                         class="application-success"
                         role="status"
+                        aria-live="polite"
                         hidden
                     >
-                        Deine Angaben sind vollständig und wurden erfolgreich
-                        geprüft. Der Server-Endpunkt wird im nächsten
-                        Arbeitsschritt angeschlossen.
+                        Vielen Dank! Deine Bewerbung wurde erfolgreich übermittelt.
                     </div>
 
+                    <!-- Fehlermeldung -->
+                    <div
+                        id="formError"
+                        class="application-error"
+                        role="alert"
+                        aria-live="assertive"
+                        hidden
+                    >
+                        Die Bewerbung konnte nicht übermittelt werden.
+                        Bitte versuche es später erneut.
+                    </div>
+
+                    <!-- Es darf nur einen Button mit dieser ID geben -->
                     <button
                         id="submitApplication"
                         class="application-submit"
                         type="submit"
                     >
                         <span aria-hidden="true">✉</span>
-                        Bewerbung absenden
+
+                        <span id="submitButtonText">
+                            Bewerbung absenden
+                        </span>
                     </button>
 
                     <p class="required-note">
@@ -562,6 +580,6 @@
         </div>
     </main>
 
-    <script src="bewerbung.js"></script>
+    <script src="Bewerbung.js"></script>
 </body>
 </html>
